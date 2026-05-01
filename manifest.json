@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Stake Portfolio Supervisor",
+  "version": "1.0.0",
+  "description": "Kelly Criterion-based betting portfolio optimizer for Stake.com",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "sidePanel",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://stake.com/*"
+  ],
+  "action": {
+    "default_title": "Open Stake Portfolio Supervisor (side panel)"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://stake.com/*"],
+      "js": ["currency.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" class="panel panel--popup">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Stake Portfolio Supervisor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-titles">
+        <h1>Portfolio Supervisor</h1>
+        <p class="subtitle">Kelly · automation-first</p>
+      </div>
+      <div class="status-badge" id="statusBadge">READY</div>
+    </header>
+
+    <nav class="panel-tablist" role="tablist" aria-label="Panel views">
+      <button type="button" class="panel-tab panel-tab--active" role="tab" aria-selected="true" data-tab="live" id="tab-live">Live</button>
+      <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab="log" id="tab-log">Bet log</button>
+      <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab="risk" id="tab-risk">Risk</button>
+    </nav>
+
+    <div class="panel-panels">
+    <div class="panel-section" id="panel-live" role="tabpanel" aria-labelledby="tab-live">
+    <section class="automation-control automation-control--hero" id="automationHero">
+      <div class="automation-toggle automation-toggle--large">
+        <div class="toggle-label">
+          <span class="toggle-text">AUTOMATION</span>
+          <span class="toggle-indicator" id="toggleIndicator">OFF</span>
+        </div>
+        <label class="switch switch--massive">
+          <input type="checkbox" id="automationToggle" aria-label="Toggle automation">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="automation-status" id="automationStatus">
+        Off — manual only
+      </div>
+    </section>
+
+    <section class="balance-hero">
+      <div class="balance-hero__label">Balance</div>
+      <div class="balance-hero__row">
+        <div class="balance-hero__value amount" id="currentBalance">—</div>
+        <div class="balance-hero__delta" id="balanceDelta" aria-live="polite"></div>
+      </div>
+      <div class="balance-hero__bankroll" id="bankrollLine"></div>
+    </section>
+
+    <div id="streakBanner" class="streak-banner streak-banner--hidden" role="status"></div>
+    <div class="streak-banner__actions streak-banner__actions--hidden" id="streakBannerActions">
+      <button type="button" class="btn btn-secondary btn-small" id="resumeStreakBtn">Resume</button>
+    </div>
+
+    <section class="game-state game-state--inline">
+      <div class="state-item">
+        <label>Game</label>
+        <div class="state-value" id="currentGame">—</div>
+      </div>
+      <div class="state-item">
+        <label>Odds</label>
+        <div class="state-value" id="currentOdds">—</div>
+      </div>
+    </section>
+
+    <section class="next-action-strip" aria-live="polite">
+      <div class="next-action-strip__label">Next</div>
+      <div class="next-action-strip__line" id="nextBetLine">—</div>
+    </section>
+
+    <section class="conviction-block">
+      <div class="conviction-block__head">
+        <span class="conviction-block__title">Conviction</span>
+        <span class="conviction-block__meter-label" id="convictionZone">—</span>
+      </div>
+      <div class="conviction-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="convictionMeter">
+        <div class="conviction-meter__fill" id="convictionFill"></div>
+      </div>
+      <div class="conviction-block__hint" id="recConfidence">—</div>
+    </section>
+
+    <section class="recommendation-box" id="recommendationBox">
+      <div class="rec-header">
+        <h2 id="recAction">WAIT</h2>
+      </div>
+
+      <div class="rec-metrics rec-metrics--compact">
+        <div class="metric">
+          <label>Stake</label>
+          <div class="value" id="recBet">—</div>
+        </div>
+        <div class="metric">
+          <label>Win %</label>
+          <div class="value" id="recWinProb">—</div>
+        </div>
+        <div class="metric">
+          <label>EV</label>
+          <div class="value ev" id="recEV">—</div>
+        </div>
+        <div class="metric">
+          <label>Kelly</label>
+          <div class="value" id="recKelly">—</div>
+        </div>
+      </div>
+
+      <div class="rec-reason" id="recReason">—</div>
+
+      <div class="rec-actions">
+        <button type="button" id="placeBetBtn" class="btn btn-primary btn-wide">PLACE NOW</button>
+        <button type="button" id="skipBtn" class="btn btn-secondary btn-wide">Skip</button>
+      </div>
+    </section>
+
+    <section class="portfolio-stats">
+      <h3>Scoreboard</h3>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Bets</div>
+          <div class="stat-value" id="totalBets">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Win rate</div>
+          <div class="stat-value" id="winRate">0%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ROI</div>
+          <div class="stat-value" id="roi">0%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Loss str.</div>
+          <div class="stat-value streak" id="losingStreak">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Win str.</div>
+          <div class="stat-value streak streak--hot" id="winningStreak">0</div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div class="panel-section panel-section--hidden" id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+    <section class="bet-log-section">
+      <h3>Bet log</h3>
+      <p class="bet-log-hint">Auto-recorded from the page when enabled.</p>
+      <div id="betLogList" class="bet-log-list"></div>
+      <p id="betLogEmpty" class="bet-log-empty">No rounds yet.</p>
+    </section>
+    </div>
+
+    <div class="panel-section panel-section--hidden" id="panel-risk" role="tabpanel" aria-labelledby="tab-risk">
+    <p class="risk-intro" id="sessionRiskLine">Limits apply while automation is on.</p>
+
+    <section class="game-nav">
+      <h3>Games</h3>
+      <div class="game-buttons">
+        <button type="button" class="game-btn" data-game="dice"><span class="game-btn__name">Dice</span><span class="game-btn-odds" data-game-odds="dice"></span></button>
+        <button type="button" class="game-btn" data-game="limbo"><span class="game-btn__name">Limbo</span><span class="game-btn-odds" data-game-odds="limbo"></span></button>
+        <button type="button" class="game-btn" data-game="mines"><span class="game-btn__name">Mines</span><span class="game-btn-odds" data-game-odds="mines"></span></button>
+        <button type="button" class="game-btn" data-game="plinko"><span class="game-btn__name">Plinko</span><span class="game-btn-odds" data-game-odds="plinko"></span></button>
+        <button type="button" class="game-btn" data-game="crash"><span class="game-btn__name">Crash</span><span class="game-btn-odds" data-game-odds="crash"></span></button>
+      </div>
+    </section>
+
+    <section class="settings">
+      <h3>Bot configuration</h3>
+
+      <div class="risk-presets" role="group" aria-label="Risk presets">
+        <button type="button" class="risk-preset" data-preset="conservative">Conservative</button>
+        <button type="button" class="risk-preset risk-preset--active" data-preset="balanced">Balanced</button>
+        <button type="button" class="risk-preset" data-preset="aggressive">Aggressive</button>
+        <button type="button" class="risk-preset" data-preset="degen">Degen</button>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Risk cap
+          <select id="riskLevel">
+            <option value="conservative">Conservative — 1% max</option>
+            <option value="moderate" selected>Balanced — 5% max</option>
+            <option value="aggressive">Aggressive — 10% max</option>
+            <option value="turbo">Turbo — 15% max</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Profit target (0 = off)
+          <input type="number" id="profitTarget" value="0" min="0" step="0.01" class="input-compact" placeholder="0">
+        </label>
+      </div>
+
+      <div class="setting">
+        <label>
+          <input type="checkbox" id="pauseOnStreak" checked>
+          Pause after 3+ losses in a row
+        </label>
+      </div>
+
+      <div class="setting">
+        <label>
+          <input type="checkbox" id="autoRecord" checked>
+          Auto-record results
+        </label>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Max losses
+          <input type="number" id="maxLosses" value="5" min="1" max="50" class="input-compact">
+        </label>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Max bets
+          <input type="number" id="maxBets" value="100" min="10" max="1000" class="input-compact">
+        </label>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Auto bet interval (seconds, 3–10)
+          <input type="number" id="autoBetCooldownSec" class="input-compact" min="3" max="10" step="1" value="4">
+        </label>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Min conviction to auto-bet (28–55)
+          <input type="number" id="minConvictionToBet" class="input-compact" min="28" max="55" step="1" value="44">
+        </label>
+      </div>
+
+      <div class="setting">
+        <label>
+          <input type="checkbox" id="passOnConvictionRegression" checked>
+          Pass when conviction drops after a win streak (clears stake field)
+        </label>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Odds / size optimism (0–1)
+          <input type="number" id="oddsOptimizeAggression" class="input-compact" min="0" max="1" step="0.05" value="0.55">
+        </label>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label-row">Live Kelly scale (0.08–1, fractional Kelly)
+          <input type="number" id="liveKellyScale" class="input-compact" min="0.08" max="1" step="0.02" value="0.42">
+        </label>
+      </div>
+
+      <button type="button" id="resetBtn" class="btn btn-small">Reset session</button>
+    </section>
+
+    <section class="debug-info">
+      <h3>Connection</h3>
+      <p class="debug-copy">If numbers freeze: refresh the Stake tab or switch game.</p>
+      <div class="debug-items">
+        <div class="debug-item">
+          <label>UI</label>
+          <span id="debugUI">—</span>
+        </div>
+        <div class="debug-item">
+          <label>Tab</label>
+          <span id="debugContent">—</span>
+        </div>
+      </div>
+      <button type="button" id="debugBtn" class="btn btn-small">Ping page</button>
+    </section>
+    </div>
+    </div>
+  </div>
+
+  <script src="currency.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+
+</html>
